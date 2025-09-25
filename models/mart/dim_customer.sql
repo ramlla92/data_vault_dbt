@@ -1,22 +1,12 @@
-with sat as (
-    select
-        customer_hk,
-        name,
-        address,
-        account_balance,
-        load_ts
-    from {{ ref('sat_customer') }}
-),
-ranked as (
-    select *,
-           row_number() over (partition by customer_hk order by load_ts desc) as rn
-    from sat
-)
+{{ config(materialized='table') }}
+
 select
-    customer_hk,
-    name,
-    address,
-    account_balance,
-    load_ts,
-    case when rn = 1 then true else false end as is_current
-from ranked
+    h.customer_id,
+    c.name,
+    c.address,
+    c.nation_id,
+    c.phone,
+    c.account_balance
+from {{ ref('hub_customer') }} h
+join {{ ref('sat_customer') }} c
+    on h.customer_hk = c.customer_hk
