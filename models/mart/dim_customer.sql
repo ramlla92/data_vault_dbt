@@ -1,7 +1,7 @@
 {{ config(materialized='table') }}
 
 select
-    h.customer_id,
+    h.customer_id,          -- business key for joins
     c.name,
     c.address,
     c.nation_id,

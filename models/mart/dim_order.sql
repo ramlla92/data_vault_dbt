@@ -1,17 +1,13 @@
-{{ config(
-    materialized='table'
-) }}
+{{ config(materialized='table') }}
 
 with hub as (
     select
-        order_hk,
         order_id
     from {{ ref('hub_order') }}
 ),
 
 sat as (
     select
-        order_sat_key,
         order_id,
         customer_id,
         order_status,
@@ -25,8 +21,7 @@ sat as (
 )
 
 select
-    h.order_hk,           -- from hub
-    s.order_id,           -- business key
+    h.order_id,           -- business key for joins
     s.customer_id,
     s.order_status,
     s.total_price,

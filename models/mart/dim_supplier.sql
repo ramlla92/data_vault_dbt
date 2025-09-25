@@ -2,14 +2,12 @@
 
 with hub as (
     select
-        supplier_hk,
         supplier_id
     from {{ ref('hub_supplier') }}
 ),
 
 sat as (
     select
-        supplier_sat_key,
         supplier_id,
         name,
         address,
@@ -21,8 +19,7 @@ sat as (
 )
 
 select
-    h.supplier_hk,
-    s.supplier_id,
+    h.supplier_id,      -- business key for joins
     s.name,
     s.address,
     s.nation_id,

@@ -1,12 +1,12 @@
 {{ config(materialized='table') }}
 
 select
-    -- Fact keys
-    li.lineitem_hk,
-    o.order_hk,
-    c.customer_hk,
-    p.part_hk,
-    s.supplier_hk,
+    -- Business keys
+    li_sat.order_id,
+    li_sat.line_number,
+    o_sat.customer_id,
+    li_sat.part_id,
+    li_sat.supplier_id,
 
     -- Metrics
     li_sat.quantity,
@@ -15,41 +15,23 @@ select
     li_sat.tax,
     o_sat.total_price,
 
-    -- Date key for dim_date
-    md5(cast(o_sat.order_date as varchar)) as order_date_key
+    -- Date
+    o_sat.order_date
 
-from {{ ref('hub_lineitem') }} li
+from {{ ref('sat_lineitem') }} li_sat
 
--- Join lineitem satellite
-join {{ ref('sat_lineitem') }} li_sat
-    on li.lineitem_hk = md5(
-        cast(li_sat.order_id as varchar) || '-' ||
-        cast(li_sat.part_id as varchar) || '-' ||
-        cast(li_sat.line_number as varchar)
-    )
-
--- Join order hub + satellite
-join {{ ref('hub_order') }} o
-    on li.order_id = o.order_id
+-- Join order satellite for total_price, customer, and order_date
 join {{ ref('sat_order') }} o_sat
-    on li.order_id = o_sat.order_id
+    on li_sat.order_id = o_sat.order_id
 
--- Join customer via link
-join {{ ref('link_order_customer') }} loc
-    on o.order_hk = loc.order_hk
-join {{ ref('hub_customer') }} c
-    on loc.customer_hk = c.customer_hk
+-- Join customer dimension
+join {{ ref('dim_customer') }} c_dim
+    on o_sat.customer_id = c_dim.customer_id
 
--- Join part via link
-join {{ ref('link_lineitem_part') }} lpl
-    on li.line_number = lpl.line_number
-    and li.part_id = lpl.part_id
-join {{ ref('hub_part') }} p
-    on lpl.part_id = p.part_id
+-- Join part dimension
+join {{ ref('dim_part') }} p_dim
+    on li_sat.part_id = p_dim.part_id
 
--- Join supplier via link
-join {{ ref('link_lineitem_supplier') }} lsl
-    on li.line_number = lsl.line_number
-    and li_sat.supplier_id = lsl.supplier_id
-join {{ ref('hub_supplier') }} s
-    on lsl.supplier_id = s.supplier_id
+-- Join supplier dimension
+join {{ ref('dim_supplier') }} s_dim
+    on li_sat.supplier_id = s_dim.supplier_id

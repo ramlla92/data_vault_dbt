@@ -2,14 +2,12 @@
 
 with hub as (
     select
-        part_hk,
         part_id
     from {{ ref('hub_part') }}
 ),
 
 sat as (
     select
-        part_sat_key,
         part_id,
         name,
         manufacturer,
@@ -23,8 +21,7 @@ sat as (
 )
 
 select
-    h.part_hk,
-    s.part_id,
+    h.part_id,          -- business key for joins
     s.name,
     s.manufacturer,
     s.brand,
